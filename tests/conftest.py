@@ -35,7 +35,7 @@ def rm_ivi():
     rm.close()
 
 @pytest.fixture(scope="session")
-def psu(request, rm_py):
+def ka3005p(request, rm_py):
     addr = request.config.getoption("--psu-addr")
     
     if not addr:
