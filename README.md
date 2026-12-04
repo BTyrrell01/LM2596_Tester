@@ -8,6 +8,9 @@ oscilloscope to power a buck converter (the DUT) up across a set of input voltag
 load currents. Each instrument on the bench has its own driver and its own live test suite.
 
 ## Bench setup
+<p align="center">
+  <img src="docs/bench-setup-image.jpeg" alt="Bench setup" width="600">
+</p>
 
 | Role              | Instrument             | Connection           | Driver                     |
 | ----------------- | ---------------------- | -------------------- | -------------------------- |
@@ -19,7 +22,6 @@ load currents. Each instrument on the bench has its own driver and its own live 
   <img src="docs/bench-setup.svg" alt="Bench setup" width="600">
 </p>
 
-![Bench setup picture](docs/bench-setup-image.jpeg)
 
 ## What gets tested
 
