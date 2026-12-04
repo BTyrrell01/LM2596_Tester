@@ -94,9 +94,10 @@ class Et5406a:
             raise RuntimeError(f"Expected input mode {target_mode}, instead load mode is {hw_mode}")
 
     def set_cc_input_current(self, target_current: float) -> None:
-       target_current = as_float_in_range(target_current, "target_current", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
 
-       self.set_input_mode(LoadMode.CONSTANT_CURRENT)
+        target_current = as_float_in_range(target_current, "target_current", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
 
-       response = self._resource.query(f"CURR1:CC {target_current}")
-       self._check_status(response)
+        self.set_input_mode(LoadMode.CONSTANT_CURRENT)
+
+        response = self._resource.query(f"CURR1:CC {target_current}")
+        self._check_status(response)

@@ -18,3 +18,6 @@ def test_input_enable(et5406a):
 
 def test_set_input_mode(et5406a):
     et5406a.set_input_mode(LoadMode.CONSTANT_CURRENT)
+
+def test_set_cc_input_current(et5406a):
+    et5406a.set_cc_input_current(3.0)
