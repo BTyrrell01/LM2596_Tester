@@ -17,7 +17,7 @@ load currents. Each instrument has its own driver and its own live test suite.
 
 `Bench setup`
 ![Bench setup diagram](docs/bench-setup.svg)
-![Bench setup picture](docs/bench-setup-image.HEIC)
+![Bench setup picture](docs/bench-setup-image.JPEG)
 
 ## What gets tested
 
