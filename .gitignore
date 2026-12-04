@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+
+tests/__pycache__/*
+tests/hardware/__pycache__/*
+src/embedded_test_suite/__pycache__/*
+src/embedded_test_suite/drivers/__pycache__/*
+

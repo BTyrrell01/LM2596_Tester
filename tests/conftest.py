@@ -6,6 +6,7 @@ import pytest
 import pyvisa
 from embedded_test_suite.drivers.ka3005p import Ka3005p
 from embedded_test_suite.drivers.sds822x import Sds822x
+import time
 
 def pytest_addoption(parser):
     parser.addoption(
@@ -28,20 +29,20 @@ def rm_py():
     rm.close()
 
 @pytest.fixture(scope="session")
-def tm_ivi():
+def rm_ivi():
     rm = pyvisa.ResourceManager("@ivi")
     yield rm
     rm.close()
 
 @pytest.fixture(scope="session")
-def psu(request, rm_py):
+def ka3005p(request, rm_py):
     addr = request.config.getoption("--psu-addr")
     
     if not addr:
         pytest.skip("PSU_ADDR is empty or not provided")
 
     try:
-        inst = rm.open_resource(addr)
+        inst = rm_py.open_resource(addr)
     except pyvisa.errors.VisaIOError as e:
         pytest.fail(f"Could not open {addr}: {e}", pytrace=False)
 
@@ -64,13 +65,14 @@ def sds822x(request, rm_ivi):
         pytest.skip("SCOPE_ADDR is empty or not provided")
 
     try:
-        inst = rm.open_resource(f"TCPIP0::{addr}::inst0::INSTR")
+        inst = rm_ivi.open_resource(f"TCPIP0::{addr}::inst0::INSTR")
     except pyvisa.errors.VisaIOError as e:
         pytest.fail(f"Could not open {addr}: {e}", pytrace=False)
 
     # If we can't put the scope in the default state then cleanup.
     try:
-        scope = Sds822x(inst, timeout=5000)
+        scope = Sds822x(inst, timeout=15000)
+        time.sleep(0.2)
         scope.default_state()
         yield scope
     finally:
