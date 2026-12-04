@@ -30,7 +30,8 @@ test = [
 [tool.pytest.ini_options]
 markers = [
     "hardware_psu: tests for a live psu",
-    "hardware_scope: tests for a live scope"
+    "hardware_scope: tests for a live scope",
+    "hardware_load: tests for a live electronic load"
 ]
 filterwarnings = [
     "ignore:Due to '_pack_':DeprecationWarning",
