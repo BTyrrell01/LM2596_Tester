@@ -12,13 +12,14 @@ load currents. Each instrument on the bench has its own driver and its own live 
   <img src="docs/bench-setup-image.jpeg" alt="Bench setup" width="600">
 </p>
 
+## Connectivity
 | Role              | Instrument             | Connection           | Driver                     |
 | ----------------- | ---------------------- | -------------------- | -------------------------- |
 | Power supply      | Korad KA3005P (30 V / 5 A) | USB serial, 9600 baud | `drivers/ka3005p.py`   |
 | Electronic load   | East Tester ET5406A+   | USB serial, 9600 baud | `drivers/et5406a.py`      |
 | Oscilloscope    | Siglent SDS822X scope  | LAN (VXI-11)         | `drivers/sds822x.py`       |
 
-<p align="center">
+<p align="left">
   <img src="docs/bench-setup.svg" alt="Bench setup" width="600">
 </p>
 
