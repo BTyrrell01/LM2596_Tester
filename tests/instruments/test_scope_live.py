@@ -13,8 +13,13 @@ def test_idn_responds(sds822x):
 def test_auto_set(sds822x):
     sds822x.auto_set()
 
+def test_set_measurement_state(sds822x):
+    sds822x.set_measurement_state(True)
+    sds822x.set_measurement_state(False)
+
 def test_get_measurement_value(sds822x):
     sds822x.auto_set()
+    sds822x.set_measurement_state(True)
 
     assert sds822x.get_measurement_value(Measurement.FREQ, 1) == pytest.approx(1000, rel=0.01)
 

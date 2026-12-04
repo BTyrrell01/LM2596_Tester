@@ -14,7 +14,7 @@ class DcdcSpec:
     vin_min: float = 4.5        # Volts
     vin_max: float = 30.0       # Volts
     vout_min: float = 1.5       # Volts
-    vout_max: float = 35.0      # Volts
+    vout_max: float = 30.0      # Volts
     i_out_max: float = 2.0      # Amps
     ripple: float = 0.01        # Volts peak-to-peak
 
@@ -88,4 +88,4 @@ class Dcdc:
 
             time.sleep(interval)
 
-
+    

@@ -94,7 +94,7 @@ class Ka3005p:
 
     def set_voltage_setpoint(self, target_voltage: float) -> None:
         # Make sure the user passed in a float in range
-        target_voltage = validation.as_float_in_range(target_voltage, "target_voltage", self.MIN_VOLTAGE, self.MAX_VOLTAGE, "VOLTS")
+        target_voltage = as_float_in_range(target_voltage, "target_voltage", self.MIN_VOLTAGE, self.MAX_VOLTAGE, "VOLTS")
 
         # Write to the supply
         self._resource.write(f"VSET{self._CH}:{target_voltage}")
@@ -113,7 +113,7 @@ class Ka3005p:
 
     def set_output_current_setpoint(self, target_current: float) -> None: 
         # Ensure that we are using a float for future arguments
-        target_current = validation.as_float_in_range(target_current, "target_current", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
+        target_current = as_float_in_range(target_current, "target_current", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
         
         self._resource.write(f"ISET{self._CH}:{target_current}")
 
@@ -195,14 +195,14 @@ class Ka3005p:
 
     def set_OCP_threshold(self, threshold: float) -> None:
         # Ensure that we are using a float for future arguments
-        target_current = validation.as_float_in_range(target_current, "target_current", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
+        target_current = as_float_in_range(threshold, "threshold", self.MIN_CURRENT, self.MAX_CURRENT, "AMPS")
         
         self._resource.write(f"OCP{threshold}")
         # There is no way to check what the OCP threshold is on the KA3005P
 
     def set_OVP_threshold(self, threshold: float) -> None:
         # Ensure that we are using a float for future arguments
-        target_voltage = validation.as_float_in_range(target_voltage, "target_voltage", self.MIN_VOLTAGE, self.MAX_VOLTAGE, "VOLTS")
+        target_voltage = as_float_in_range(threshold, "threshold", self.MIN_VOLTAGE, self.MAX_VOLTAGE, "VOLTS")
         
         self._resource.write(f"OVP1{threshold}")
         # There is no way to check what the OCP threshold is on the KA3005P

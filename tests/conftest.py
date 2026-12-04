@@ -73,6 +73,7 @@ def sds822x(request, rm_ivi):
     try:
         scope = Sds822x(inst, timeout=15000)
         time.sleep(0.2)
+        scope.default_state()
         yield scope
     finally:
         inst.close()

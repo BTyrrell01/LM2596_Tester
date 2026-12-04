@@ -1,6 +1,7 @@
 # Driver for SDS822X oscilloscope
 from enum import StrEnum
 from .validation import as_int_in
+import time
 
 class Measurement(StrEnum):
     PKPK = "PKPK"
@@ -101,6 +102,7 @@ class Sds822x:
 
     def default_state(self) -> None:
         self._resource.write("*RST")
+        self._resource.query("*OPC?")
         self._check_errors()
 
     def auto_set(self):
@@ -109,6 +111,9 @@ class Sds822x:
         self._resource.query("*OPC?")
         self._check_errors()
 
+        # Sleep for 3 seconds to let all measurements stabilize
+        time.sleep(5)
+
     def _set_measurement_channel(self, channel) -> None:
         channel = as_int_in(channel, "channel", self.CHANNELS)
         self._resource.write(f":MEASure:SIMPle:SOURce C{channel}")
@@ -116,6 +121,32 @@ class Sds822x:
 
     def get_measurement_channel(self) -> int:
         return self._resource.query(f":MEASure:SIMPle:SOURce?")
+
+    def set_measurement_state(self, target_state: bool) -> None:
+        """ Set measurement state """
+        # Make sure the user passed in a bool
+        if not isinstance(target_state, bool):
+            raise TypeError(f"State must be a bool, got {type(state).__name__}")
+        
+        # Write the state
+        self._resource.write(f":MEASure {"ON" if target_state else "OFF"}")
+
+        # Check that the state is correct
+        hw_measurement_state = self.get_measurement_state()
+        if hw_measurement_state != target_state:
+            raise RuntimeError(
+                    f"Measurement state is {'ON' if hw_measurement_state else 'OFF'}, "
+                    f"Expected {'ON' if target_state else 'OFF'}"
+            )
+
+        # Allow time for the measurements to be calculated
+        if hw_measurement_state:
+            time.sleep(5)
+
+    def get_measurement_state(self) -> bool:
+        """ Return the current state of the measurements """
+        current_state = self._resource.query(f"MEASure?")
+        return current_state == "ON"
 
     def get_measurement_value(self, mtype: Measurement, channel: int) -> str:
         # pass mtype through constructor to determine if it is the right type
@@ -126,7 +157,7 @@ class Sds822x:
             raise ValueError(
                 f"{mtype!r} is not a measurement type; must be one of: {valid}"
             ) from None
-        
+
         channel = as_int_in(channel, "channel", self.CHANNELS)
         self._set_measurement_channel(channel)
 
