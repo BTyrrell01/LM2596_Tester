@@ -13,7 +13,7 @@ from ..exceptions import DutFault
 @dataclass
 class DcdcSpec:
     """ Specifications for LM2596 DCDC converter board """
-    vin_min: float = 25.0        # Volts
+    vin_min: float = 19.0        # Volts
     vin_max: float = 30.0       # Volts
     vout_nominal: float = 17.5  # Volts
     vout_tolerance: float = 10 # Percent
@@ -108,12 +108,10 @@ class Dcdc:
         self._eload.set_cc_input_current(load_current)
         self._eload.enable_input()
 
-        # Enable the power supply
         self._psu.enable_output()
         
-        # Turn on measurement mode
-        self._scope.set_measurement_state(True)
-        
+        # Configure the scope
+        self._scope.set_measurement_state(True) 
         self._scope.auto_set()
 
         return self._wait_until_settled(timeout=5)
@@ -121,11 +119,11 @@ class Dcdc:
         
 
     def measure_vout(self) -> float:
-        """ TOP output voltage """
+        """ MEAN output voltage """
         # Make sure we set the coupling mode
         self._scope.set_probe_coupling(self._vout_channel, CouplingMode.DC)
 
-        return self._scope.get_measurement_value(Measurement.TOP, self._vout_channel)
+        return self._scope.get_measurement_value(Measurement.MEAN, self._vout_channel)
 
     def measure_ripple(self) -> float:
         """ Peak-to-peak AC ripple """
