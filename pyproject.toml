@@ -37,3 +37,7 @@ markers = [
 filterwarnings = [
     "ignore:Due to '_pack_':DeprecationWarning",
 ]
+
+# Show logs live in the terminal while tests run
+log_cli = true
+log_cli_level = "INFO"
