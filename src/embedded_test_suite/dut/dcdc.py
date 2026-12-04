@@ -2,6 +2,7 @@
 import time
 from collections import deque
 from dataclasses import dataclass
+import logging
 
 from ..drivers.ka3005p import OutputMode
 from ..drivers.sds822x import Measurement
@@ -9,6 +10,7 @@ from ..drivers.sds822x import CouplingMode
 from ..drivers.validation import as_float_in_range, as_float
 from ..exceptions import DutFault
 
+log = logging.getLogger(__name__)
 
 @dataclass
 class DcdcSpec:
@@ -99,6 +101,8 @@ class Dcdc:
         input_voltage = as_float_in_range(input_voltage, "input_voltage", self.spec.vin_min, self.spec.vin_max, "VOLTS")
         current_setpoint = as_float(current_setpoint, "current_setpoint")
         load_current = as_float_in_range(load_current, "load_current", self.spec.i_out_min, self.spec.i_out_max, "AMPS")
+        
+        log.info("Powering up: Vin=%.2f V, Iload=%.2f A", input_voltage, load_current)
 
         # Config power supply
         self._psu.set_voltage_setpoint(input_voltage)
