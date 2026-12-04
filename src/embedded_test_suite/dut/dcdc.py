@@ -110,8 +110,13 @@ class Dcdc:
 
         # Enable the power supply
         self._psu.enable_output()
+        
+        # Turn on measurement mode
+        self._scope.set_measurement_state(True)
+        
+        self._scope.auto_set()
 
-        return self._wait_until_settled(timeout=5000)
+        return self._wait_until_settled(timeout=5)
         
         
 

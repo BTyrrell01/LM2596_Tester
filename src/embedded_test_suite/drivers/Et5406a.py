@@ -2,9 +2,9 @@
 # driver for ET5406A+ electronic load
 import pyvisa
 from .validation import as_float_in_range
-from enum import Enum
+from enum import StrEnum
 
-class LoadMode(Enum):
+class LoadMode(StrEnum):
     CONSTANT_CURRENT = "CC"
     CONSTANT_VOLTAGE = "CV"
     CONSTANT_POWER = "CP"
@@ -84,7 +84,7 @@ class Et5406a:
         if not isinstance(target_mode, LoadMode):
             raise TypeError(f"target_mode must be a member of LoadMode, got {type(target_mode).__name__}")
 
-        response = self._resource.query(f"Ch1:MODE {target_mode.value}")
+        response = self._resource.query(f"Ch1:MODE {target_mode}")
         self._check_status(response)
 
         # Check that the mode is set to the target

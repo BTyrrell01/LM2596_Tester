@@ -1,5 +1,5 @@
 # Driver for SDS822X oscilloscope
-from enum import Enum, StrEnum
+from enum import StrEnum
 from .validation import as_int_in
 import time
 
@@ -73,7 +73,7 @@ class Measurement(StrEnum):
     THF = "THF"
     DITMe1 = "DITMe1-4"
 
-class CouplingMode(Enum):
+class CouplingMode(StrEnum):
     AC = "AC"
     DC = "DC"
     GND = "GND"
@@ -162,7 +162,7 @@ class Sds822x:
             raise ValueError(
                 f"{mtype!r} is not a measurement type; must be one of: {valid}"
             ) from None
-
+        
         channel = as_int_in(channel, "channel", self.CHANNELS)
         self._set_measurement_channel(channel)
 
