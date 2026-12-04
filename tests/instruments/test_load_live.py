@@ -2,6 +2,7 @@
 
 import pytest
 import time
+from embedded_test_suite.drivers.et5406a import LoadMode
 
 # Mark these tests as live hardware load tests
 pytestmark = pytest.mark.hardware_load
@@ -12,5 +13,8 @@ def test_idn_responds(et5406a):
 def test_safe_state(et5406a):
     et5406a.safe_state()
 
-def test_output_enable(et5406a):
-    et5406a.enable_output()
+def test_input_enable(et5406a):
+    et5406a.enable_input()
+
+def test_set_input_mode(et5406a):
+    et5406a.set_input_mode(LoadMode.CONSTANT_CURRENT)
