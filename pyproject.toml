@@ -31,7 +31,8 @@ test = [
 markers = [
     "hardware_psu: tests for a live psu",
     "hardware_scope: tests for a live scope",
-    "hardware_load: tests for a live electronic load"
+    "hardware_load: tests for a live electronic load",
+    "hardware_dcdc: tests for a live DCDC converter"
 ]
 filterwarnings = [
     "ignore:Due to '_pack_':DeprecationWarning",

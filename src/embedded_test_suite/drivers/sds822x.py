@@ -1,5 +1,5 @@
 # Driver for SDS822X oscilloscope
-from enum import StrEnum
+from enum import Enum, StrEnum
 from .validation import as_int_in
 import time
 
@@ -72,6 +72,11 @@ class Measurement(StrEnum):
     THR = "THR"
     THF = "THF"
     DITMe1 = "DITMe1-4"
+
+class CouplingMode(Enum):
+    AC = "AC"
+    DC = "DC"
+    GND = "GND"
 
 class Sds822x:
     CHANNELS = [1, 2]       # This oscilloscope has 2 channels
@@ -163,3 +168,17 @@ class Sds822x:
 
         value = self._resource.query(f"MEAS:SIMP:VAL? {Measurement(mtype)}")
         return self._to_float(value, f"{mtype} on C{channel}")
+
+    def set_probe_coupling(self, channel: int, target_coupling_mode: CouplingMode) -> None:
+        if not isinstance(target_coupling_mode, CouplingMode):
+            raise TypeError(f"target_coupling_mode must be a CouplingMode, got {type(target_coupling_mode).__name__}")
+
+        channel = as_int_in(channel, "channel", self.CHANNELS)
+        self._resource.write(f":CHANnel{channel}:COUPling {target_coupling_mode}")
+
+    def get_probe_coupling(self, channel) -> CouplingMode:
+        channel = as_int_in(channel, "channel", self.CHANNELS)
+
+        hw_coupling = self._resource.query(f":CHANnel{channel}:COUP?")
+
+        return CouplingMode(hw_coupling)
