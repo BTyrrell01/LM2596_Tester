@@ -15,7 +15,6 @@ load currents. Each instrument has its own driver and its own live test suite.
 | Electronic load   | East Tester ET5406A+   | USB serial, 9600 baud | `drivers/et5406a.py`      |
 | Output monitor    | Siglent SDS822X scope  | LAN (VXI-11)         | `drivers/sds822x.py`       |
 
-`Bench setup`
 ![Bench setup diagram](docs/bench-setup.svg)
 ![Bench setup picture](docs/bench-setup-image.jpeg)
 
