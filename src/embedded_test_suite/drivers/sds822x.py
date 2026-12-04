@@ -73,6 +73,11 @@ class Measurement(StrEnum):
     THF = "THF"
     DITMe1 = "DITMe1-4"
 
+class CouplingMode(StrEnum):
+    AC = "AC"
+    DC = "DC"
+    GND = "GND"
+
 class Sds822x:
     CHANNELS = [1, 2]       # This oscilloscope has 2 channels
 
@@ -157,9 +162,23 @@ class Sds822x:
             raise ValueError(
                 f"{mtype!r} is not a measurement type; must be one of: {valid}"
             ) from None
-
+        
         channel = as_int_in(channel, "channel", self.CHANNELS)
         self._set_measurement_channel(channel)
 
         value = self._resource.query(f"MEAS:SIMP:VAL? {Measurement(mtype)}")
         return self._to_float(value, f"{mtype} on C{channel}")
+
+    def set_probe_coupling(self, channel: int, target_coupling_mode: CouplingMode) -> None:
+        if not isinstance(target_coupling_mode, CouplingMode):
+            raise TypeError(f"target_coupling_mode must be a CouplingMode, got {type(target_coupling_mode).__name__}")
+
+        channel = as_int_in(channel, "channel", self.CHANNELS)
+        self._resource.write(f":CHANnel{channel}:COUPling {target_coupling_mode}")
+
+    def get_probe_coupling(self, channel) -> CouplingMode:
+        channel = as_int_in(channel, "channel", self.CHANNELS)
+
+        hw_coupling = self._resource.query(f":CHANnel{channel}:COUP?")
+
+        return CouplingMode(hw_coupling)

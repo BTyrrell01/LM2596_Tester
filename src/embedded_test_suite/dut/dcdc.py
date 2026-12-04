@@ -5,34 +5,39 @@ from dataclasses import dataclass
 
 from ..drivers.ka3005p import OutputMode
 from ..drivers.sds822x import Measurement
+from ..drivers.sds822x import CouplingMode
+from ..drivers.validation import as_float_in_range, as_float
 from ..exceptions import DutFault
 
 
 @dataclass
 class DcdcSpec:
     """ Specifications for LM2596 DCDC converter board """
-    vin_min: float = 4.5        # Volts
+    vin_min: float = 25.0        # Volts
     vin_max: float = 30.0       # Volts
-    vout_min: float = 1.5       # Volts
-    vout_max: float = 30.0      # Volts
+    vout_nominal: float = 17.5  # Volts
+    vout_tolerance: float = 10 # Percent
     i_out_max: float = 2.0      # Amps
+    i_out_min: float = 0.0      # Amps
     ripple: float = 0.01        # Volts peak-to-peak
 
+    @property
+    def vout_min(self) -> float:
+        return self.vout_nominal - (self.vout_nominal * (self.vout_tolerance / 100))
 
-
+    @property
+    def vout_max(self) -> float:
+        return self.vout_nominal + (self.vout_nominal * (self.vout_tolerance / 100))
 
 class Dcdc:
     """The converter under test, driven through a supply and a scope."""
 
-    def __init__(self, psu, scope, spec: DcdcSpec, vout_channel: int = 1):
+    def __init__(self, psu, scope, spec: DcdcSpec, eload, vout_channel: int = 1):
         self._psu = psu
         self._scope = scope
+        self._eload = eload
         self.spec = spec
         self._vout_channel = vout_channel
-
-    def measure_vout(self) -> float:
-        """Mean output voltage."""
-        return self._scope.get_measurement_value(Measurement.MEAN, self._vout_channel)
 
     def _wait_until_settled(
         self,
@@ -88,4 +93,43 @@ class Dcdc:
 
             time.sleep(interval)
 
-    
+    def power_up(self, input_voltage, current_setpoint, load_current) -> float:
+        """ Turn on the converter and report the output voltage """
+        # Check the inputs are within the converters operating range
+        input_voltage = as_float_in_range(input_voltage, "input_voltage", self.spec.vin_min, self.spec.vin_max, "VOLTS")
+        current_setpoint = as_float(current_setpoint, "current_setpoint")
+        load_current = as_float_in_range(load_current, "load_current", self.spec.i_out_min, self.spec.i_out_max, "AMPS")
+
+        # Config power supply
+        self._psu.set_voltage_setpoint(input_voltage)
+        self._psu.set_output_current_setpoint(current_setpoint)
+
+        # Configure the load
+        self._eload.set_cc_input_current(load_current)
+        self._eload.enable_input()
+
+        # Enable the power supply
+        self._psu.enable_output()
+        
+        # Turn on measurement mode
+        self._scope.set_measurement_state(True)
+        
+        self._scope.auto_set()
+
+        return self._wait_until_settled(timeout=5)
+        
+        
+
+    def measure_vout(self) -> float:
+        """ TOP output voltage """
+        # Make sure we set the coupling mode
+        self._scope.set_probe_coupling(self._vout_channel, CouplingMode.DC)
+
+        return self._scope.get_measurement_value(Measurement.TOP, self._vout_channel)
+
+    def measure_ripple(self) -> float:
+        """ Peak-to-peak AC ripple """
+        # Set the scope to AC coupling mode
+        self._scope.set_probe_coupling(self._vout_channel, CouplingMode.AC)
+
+        return self._scope.get_measurement_value(Measurement.PKPK, self._vout_channel)
