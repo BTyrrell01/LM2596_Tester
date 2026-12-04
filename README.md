@@ -4,16 +4,16 @@ Automated bench test for an LM2596 buck converter board, written in Python with
 PyVISA and pytest.
 
 The suite drives a programmable power supply, an electronic load and an
-oscilloscope to power the converter up across a matrix of input voltages and
-load currents. Each instrument has its own driver and its own live test suite.
+oscilloscope to power a buck converter (the DUT) up across a set of input voltages and
+load currents. Each instrument on the bench has its own driver and its own live test suite.
 
 ## Bench setup
 
 | Role              | Instrument             | Connection           | Driver                     |
 | ----------------- | ---------------------- | -------------------- | -------------------------- |
-| Input supply      | Korad KA3005P (30 V / 5 A) | USB serial, 9600 baud | `drivers/ka3005p.py`   |
+| Power supply      | Korad KA3005P (30 V / 5 A) | USB serial, 9600 baud | `drivers/ka3005p.py`   |
 | Electronic load   | East Tester ET5406A+   | USB serial, 9600 baud | `drivers/et5406a.py`      |
-| Output monitor    | Siglent SDS822X scope  | LAN (VXI-11)         | `drivers/sds822x.py`       |
+| Oscilloscope    | Siglent SDS822X scope  | LAN (VXI-11)         | `drivers/sds822x.py`       |
 
 ![Bench setup diagram](docs/bench-setup.svg)
 ![Bench setup picture](docs/bench-setup-image.jpeg)
@@ -21,7 +21,7 @@ load currents. Each instrument has its own driver and its own live test suite.
 ## What gets tested
 
 `DcdcSpec` in `src/embedded_test_suite/dut/dcdc.py` holds the board's limits:
-The board I'm testing can be found here
+The board I'm testing can be found [here](https://www.alibaba.com/pla/LM2596S-DC-DC-3A-Step-Down-Adjustable_1601270366801.html?mark=google_shopping&biz=pla&searchText=ics&product_id=1601270366801&pcy=us_en&src=sem_ggl&field=UG&from=sem_ggl&cmpgn=22895868361&adgrp=183444682029&fditm=&tgt=pla-2475012640212&locintrst=&locphyscl=9033316&mtchtyp=&ntwrk=g&device=c&dvcmdl=&creative=769255515341&plcmnt=&plcmntcat=&aceid=&position=&gad_source=1&gad_campaignid=22895868361&gbraid=0AAAAAD8m77oCQIFtQESLy-qgrMMZVYOEx&gclid=Cj0KCQiA5snYBhDCARIsAAfbTj7eAC3dXgCFD5VvW6R5caL3SCAo4Qpd6hroEi_8eIqYfYDnbnj8FvQaAlQLEALw_wcB). There are about 17000 different versions of the board.
 
 | Parameter        | Default             |
 | ---------------- | ------------------- |
@@ -43,7 +43,9 @@ The test aborts immediately instead of waiting out the timeout if the supply dro
 into constant current (likely a short) or the output overshoots the maximum.
 If the output settles below the minimum, the test fails too.
 
-You can test different variants of the board if you like, just override the `dcdc_spec` fixture.
+The rationale behind the chosen bounds is to test these boards as if they just came off the SMT line. The "default" output voltage should be 17.5V, because the voltage set potentiometer is by default set to 50% +- 10%.
+
+You can test with different bounds if you like, just override the `dcdc_spec` fixture.
 
 ### Safe states
 
